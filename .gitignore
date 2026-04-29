@@ -1,0 +1,85 @@
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# IDE and editor
+.vscode/
+.idea/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.env.local
+
+# Python virtual environments and caches
+venv/
+.venv/
+backend/.venv/
+backend/.venv312/
+backend/venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+**/*.pyc
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/.pytest_cache/
+
+# Python test and coverage outputs
+.coverage*
+coverage/
+coverage.xml
+htmlcov/
+junit*.xml
+pytest-cache-files-*
+
+# Node.js and frontend build outputs
+node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+out/
+frontend/out/
+dist/
+build/
+.turbo/
+.vercel/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime and temporary outputs
+*.log
+*.pid
+*.seed
+*.out
+*.err
+*.tmp
+*.temp
+
+# Local storage/output folders
+uploads/
+storage/
+
+# Reference project generated files (keep source files available)
+reference/**/node_modules/
+reference/**/.next/
+reference/**/venv/
+reference/**/.venv/
+reference/**/__pycache__/
+reference/**/.env
+reference/**/.env.*
+Reference/**/node_modules/
+Reference/**/.next/
+Reference/**/venv/
+Reference/**/.venv/
+Reference/**/__pycache__/
+Reference/**/.env
+Reference/**/.env.*
