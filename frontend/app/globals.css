@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --color-bg-canvas: #f2f7f7;
+  --color-bg-muted: #e9f1f2;
+  --color-bg-elevated: #ffffff;
+  --color-surface-subtle: #f8fcfc;
+  --color-border: #d8e4e7;
+  --color-border-strong: #b6cbd1;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #334155;
+  --color-text-muted: #64748b;
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
+  --color-focus: #14b8a6;
+  --color-success-bg: #ecfdf5;
+  --color-success-border: #86efac;
+  --color-success-text: #166534;
+  --color-warning-bg: #fff7ed;
+  --color-warning-border: #fdba74;
+  --color-warning-text: #9a3412;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fca5a5;
+  --color-error-text: #991b1b;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1rem;
+  --shadow-soft: 0 4px 18px rgba(15, 23, 42, 0.05);
+  --shadow-lift: 0 14px 32px rgba(15, 23, 42, 0.1);
+  --motion-fast: 140ms;
+  --motion-medium: 220ms;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  font-family: "Inter", "Segoe UI", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+article ul,
+article ol {
+  padding-left: 1.25rem;
+}
+
+article p {
+  line-height: 1.6;
+}
+
+::selection {
+  background: rgba(20, 184, 166, 0.24);
+}

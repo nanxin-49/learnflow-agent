@@ -68,18 +68,6 @@ pnpm-debug.log*
 uploads/
 storage/
 
-# Reference project generated files (keep source files available)
-reference/**/node_modules/
-reference/**/.next/
-reference/**/venv/
-reference/**/.venv/
-reference/**/__pycache__/
-reference/**/.env
-reference/**/.env.*
-Reference/**/node_modules/
-Reference/**/.next/
-Reference/**/venv/
-Reference/**/.venv/
-Reference/**/__pycache__/
-Reference/**/.env
-Reference/**/.env.*
+# Reference project (ignore entire directory)
+reference/
+Reference/
