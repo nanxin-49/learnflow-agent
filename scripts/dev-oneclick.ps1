@@ -274,7 +274,7 @@ else {
         Wait-HttpReady -Url $backendUrl -TimeoutSeconds 120
     }
     else {
-        $backendArgs = @("-m", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "$BackendPort")
+        $backendArgs = @("main.py", "--host", "0.0.0.0", "--port", "$BackendPort")
         $backendProcess = Start-Process -FilePath $backendPython -ArgumentList $backendArgs -WorkingDirectory $backendDir -WindowStyle Hidden -PassThru
         Wait-HttpReady -Url $backendUrl -TimeoutSeconds 180
     }

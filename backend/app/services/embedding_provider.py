@@ -20,6 +20,11 @@ class EmbeddingProvider(Protocol):
     async def embed_texts(self, texts: list[str]) -> list[list[float]]: ...
 
 
+def _open_url_without_proxy(req: request.Request, timeout_seconds: int):
+    opener = request.build_opener(request.ProxyHandler({}))
+    return opener.open(req, timeout=timeout_seconds)
+
+
 class QwenEmbeddingProvider:
     def __init__(
         self,
@@ -74,7 +79,7 @@ class QwenEmbeddingProvider:
         )
 
         try:
-            with request.urlopen(req, timeout=self.timeout_seconds) as response:
+            with _open_url_without_proxy(req, self.timeout_seconds) as response:
                 raw = response.read()
         except error.HTTPError as exc:
             details = exc.read().decode("utf-8", errors="ignore")

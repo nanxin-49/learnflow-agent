@@ -61,6 +61,15 @@ pip install -r requirements.txt
 
 ## 5) Start Backend
 
+Windows (PowerShell):
+
+```bash
+cd backend
+.\.venv312\Scripts\python.exe main.py --host 0.0.0.0 --port 8000
+```
+
+macOS/Linux:
+
 ```bash
 cd backend
 uvicorn main:app --reload --host 0.0.0.0 --port 8000

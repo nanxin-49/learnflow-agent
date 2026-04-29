@@ -1,260 +1,256 @@
 # LearnFlow Agent
 
-LearnFlow Agent is an AI-powered learning knowledge-base application for self-learners.
+LearnFlow Agent is a portfolio-focused AI learning application built around a clear product thesis:
 
-Users can create knowledge bases, upload learning materials, ask questions grounded in those materials, and generate personalized Duolingo-like learning paths.
+> not a generic chatbot, not only document QA, but a multi-knowledge-base learning agent that turns raw materials into grounded answers, structured learning paths, lessons, quizzes, and progress signals.
 
-## Product Goal
-
-Help users move from:
+In product terms, it helps users move through this loop:
 
 ```text
-materials -> knowledge base -> learning goal -> learning path -> lesson -> quiz -> mastery tracking
+materials -> knowledge base -> question answering -> learning goal -> learning path -> lesson -> quiz -> mastery tracking
 ```
 
-## Target Users
+## What Is Already Working
 
-Self-learners studying new technical topics, especially users preparing for AI engineering or Agent developer roles.
+The current MVP already supports the full 9-step demo flow in the web workbench:
 
-Example use cases:
+1. Create and select a knowledge base
+2. Upload a document into that knowledge base
+3. Parse and chunk the document
+4. Generate embeddings and store them in PostgreSQL + pgvector
+5. Ask grounded QA questions with source citations
+6. Create a learning goal
+7. Generate a structured learning path with LangGraph
+8. Generate a lesson with citations from selected path node
+9. Generate a quiz, submit an attempt, and update concept-level mastery
 
-- Learn LangGraph from uploaded docs and tutorials
-- Build a RAG learning path from PDFs and articles
-- Turn scattered notes into a structured course
-- Practice with AI-generated quizzes based on source materials
+The most recent visible end-to-end run is documented here:
 
-## Core Features
+- [Current workbench result](E:/AAA_NEED/learnflow-agent/docs/workbench-current-state.md)
 
-- Multiple knowledge bases
-- File and URL ingestion
-- RAG-based knowledge-base QA
-- Source-grounded answers with citations
-- AI-generated learning paths
+That run shows a complete UI flow with:
+
+- 1 uploaded sample document
+- 1 parsed chunk
+- successful embedding
+- grounded QA output
+- a 5-node learning path
+- lesson generation
+- quiz generation
+- quiz scoring and mastery updates
+
+## Why This Project Exists
+
+This project is designed as a strong Agent Developer portfolio piece. The point is not only to show model calls, but to demonstrate:
+
+- explicit workflow orchestration with LangGraph
+- grounded retrieval over user-owned knowledge bases
+- traceable learning artifact generation
+- backend-first engineering discipline
+- full-stack delivery with a runnable demo and CI
+
+The product target is self-learners studying technical topics such as:
+
+- AI agent development
+- RAG systems
+- LangGraph
+- LLM application engineering
+- backend engineering
+
+## Implemented Now vs Planned
+
+### Implemented Now
+
+- Multi-knowledge-base CRUD
+- Document upload for learning materials
+- Parsing, chunking, embedding, and vector retrieval
+- Knowledge-base QA with citations
+- Learning goal creation
+- Learning path generation
 - Lesson generation
 - Quiz generation
-- Answer evaluation
-- Mastery tracking
-- Learning progress dashboard
+- Quiz attempt evaluation
+- Basic mastery/progress updates
+- Single-page frontend MVP workbench
+- Frontend same-origin proxy via `/api/learnflow/*`
+- CI for backend and frontend quality gates
+- Real integration E2E test path for live provider validation
 
-## Tech Stack
+### Planned / Future
 
-Frontend:
+- Full auth and real multi-user identity flow
+- More production-grade progress dashboarding
+- Richer retrieval strategies and reranking
+- More polished multi-page product UX beyond the single-page workbench
+- Stronger evaluation/observability depth and portfolio polish
 
-- Next.js App Router
-- TypeScript
-- Tailwind CSS
-- shadcn/ui
-- TanStack Query
-- Zustand
+## Design Decisions
 
-Backend:
+### Why LangGraph
 
-- FastAPI
-- Python
-- SQLAlchemy async
-- PostgreSQL
-- pgvector
-- Redis
-- MinIO
-- LangGraph
-- LlamaIndex or LangChain retriever layer
-- Qwen text-embedding-v3 via DashScope OpenAI-compatible API
+LangGraph is used to make the core AI workflows explicit and inspectable. That is important both for engineering quality and for portfolio storytelling: the workflows are not hidden in route handlers or opaque agent wrappers.
 
-Evaluation and Observability:
+### Why PostgreSQL + pgvector
 
-- Ragas
-- promptfoo
-- LangSmith or Phoenix
+The MVP keeps transactional entities and vector retrieval in one system. That reduces operational complexity while still supporting a grounded RAG workflow over document chunks.
 
-## Local Development
+### Why provider abstraction
 
-Detailed setup guide:
+The backend is not hardcoded to one model vendor. It uses an OpenAI-compatible provider layer so the project can run with Qwen / DashScope now and remain portable to other providers later.
 
-- `docs/dev-setup.md`
-- `docs/frontend-guide.md` (frontend edit map and safe change checklist)
+### Why the single-page workbench
 
-Start infrastructure:
+The frontend is intentionally optimized for demo clarity. The 9-step workbench allows a reviewer to validate the entire ingestion-to-learning loop quickly instead of clicking through unfinished multi-page UI.
 
-```bash
-docker-compose up -d
-```
+## Architecture Snapshot
 
-Frontend:
+The monorepo is split into:
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+- `frontend/`: Next.js App Router, TypeScript, Tailwind CSS, TanStack Query, Zustand
+- `backend/`: FastAPI, async SQLAlchemy, PostgreSQL, pgvector, Redis, MinIO, LangGraph
+- `docs/`: product, architecture, API, workflow, and setup documentation
 
-Backend:
+Key technical layers:
 
-```bash
-cd backend
-python3.12 -m venv .venv312
-source .venv312/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
+- REST API backend for CRUD, ingestion, QA, learning, lesson, and quiz flows
+- PostgreSQL tables for domain entities plus pgvector for chunk embeddings
+- MinIO for uploaded file storage
+- Redis for lightweight status/background-oriented support
+- LangGraph workflows for QA and learning generation chains
 
-On Windows:
+Supporting docs:
 
-```bash
-cd backend
-py -3.12 -m venv .venv312
-.\.venv312\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
+- [Architecture](E:/AAA_NEED/learnflow-agent/ARCHITECTURE.md)
+- [Agent Workflows](E:/AAA_NEED/learnflow-agent/docs/AGENT_WORKFLOWS.md)
+- [API Contract](E:/AAA_NEED/learnflow-agent/docs/API_CONTRACT.md)
+- [Data Model](E:/AAA_NEED/learnflow-agent/docs/DATA_MODEL.md)
 
-One-click bootstrap (Windows PowerShell):
+## Current Workflow Coverage
+
+### Knowledge-base QA
+
+- retrieve relevant chunks from the selected knowledge base
+- generate a grounded answer
+- attach citation metadata and retrieved chunk payloads
+
+### Learning path generation
+
+- create a learning goal
+- ask the model for structured JSON path output
+- validate and persist path nodes
+
+### Lesson generation
+
+- retrieve supporting chunks for a selected path node
+- generate lesson content and citations
+
+### Quiz and mastery
+
+- generate quiz questions from lesson content
+- submit answers
+- score the attempt
+- update concept-level mastery records
+
+## Fastest Way To Validate The Project
+
+### Windows happy path
+
+From repo root:
 
 ```powershell
 .\scripts\dev-oneclick.ps1
 ```
 
-Run with real integration test:
-
-```powershell
-.\scripts\dev-oneclick.ps1 -RunIntegration
-```
-
-API key placement:
-
-- Paste API keys into `backend/.env` (if missing, run script once and it will create it from `.env.example`).
-- Preferred fields:
-  - `LLM_API_KEY=...`
-  - `EMBEDDING_API_KEY=...`
-- Backward-compatible fallback fields:
-  - `OPENAI_API_KEY=...`
-  - `DASHSCOPE_API_KEY=...`
-- Do not place secrets in `NEXT_PUBLIC_*` variables.
-- If any key was previously exposed, rotate/revoke it immediately.
-
-Canonical env variables:
-
-| Variable | Required | Purpose | Example | Phase |
-| --- | --- | --- | --- | --- |
-| `LLM_PROVIDER` | Yes | Select chat provider implementation | `qwen` | Phase 1/2 |
-| `LLM_API_KEY` | Yes | API key for LLM calls | `your_dashscope_api_key` | Phase 1/2 |
-| `LLM_BASE_URL` | Yes | OpenAI-compatible chat endpoint | `https://dashscope.aliyuncs.com/compatible-mode/v1` | Phase 1/2 |
-| `LLM_MODEL` | Yes | Chat model name | `qwen3-max` | Phase 1/2 |
-| `LLM_TEMPERATURE` | No | Generation temperature | `0.2` | Phase 1/2 |
-| `LLM_MAX_TOKENS` | No | Max tokens for generation | `800` | Phase 1/2 |
-| `EMBEDDING_PROVIDER` | Yes | Select embedding provider implementation | `qwen` | Phase 1/2 |
-| `EMBEDDING_API_KEY` | Yes | API key for embedding calls | `your_dashscope_api_key` | Phase 1/2 |
-| `EMBEDDING_BASE_URL` | Yes | OpenAI-compatible embedding endpoint | `https://dashscope.aliyuncs.com/compatible-mode/v1` | Phase 1/2 |
-| `EMBEDDING_MODEL` | Yes | Embedding model name | `text-embedding-v3` | Phase 1/2 |
-| `EMBEDDING_DIMENSION` | Yes | pgvector dimension and provider output dimension | `1024` | Phase 1/2 |
-| `EMBEDDING_BATCH_SIZE` | No | Batch size per embedding request | `10` | Phase 1/2 |
-
-OpenAI migration note:
-
-- Keep the same canonical variable names.
-- Switch `LLM_BASE_URL` / `EMBEDDING_BASE_URL`, `LLM_MODEL` / `EMBEDDING_MODEL`, and API keys.
-- No code changes are required for provider swap when the endpoint is OpenAI-compatible.
-
-## Web Demo (http://localhost:3000)
-
-After backend (`:8000`) and frontend (`:3000`) are running, open:
+Then open:
 
 - `http://localhost:3000`
 
-Use the single-page RC0 workbench and execute steps in order:
+And run the 9-step workbench flow.
 
-1. Create or select a knowledge base
-2. Upload and select a document (or use the built-in sample upload button)
-3. Process document
-4. Embed document
-5. Ask QA
-6. Create learning goal
-7. Generate learning path and select node
-8. Generate lesson
-9. Generate quiz and submit attempt
+### Detailed setup and troubleshooting
 
-Frontend uses `/api/learnflow/*` as a same-origin proxy to the backend API to avoid browser CORS issues during local development.
+- [Developer setup](E:/AAA_NEED/learnflow-agent/docs/dev-setup.md)
+- [Frontend workbench guide](E:/AAA_NEED/learnflow-agent/docs/frontend-guide.md)
 
-Sample document file path:
+## Validation And Engineering Quality
 
-- `frontend/public/demo/learnflow-demo-sample.md`
+The project already includes concrete engineering signals beyond a demo-only prototype.
 
-## Demo Troubleshooting
+### Backend
 
-If you see provider auth failures (for example `invalid_api_key`, HTTP `401`, or `LLM API request failed with HTTP 401`):
+- `pytest`
+- `ruff`
+- `mypy`
+- Alembic migrations
+- real integration HTTP flow test
 
-1. Update keys in `backend/.env`:
-   - `LLM_API_KEY` (or fallback `OPENAI_API_KEY`)
-   - `EMBEDDING_API_KEY` (or fallback `DASHSCOPE_API_KEY`)
-2. Restart backend (or rerun `.\scripts\dev-oneclick.ps1`).
-3. Retry the failed workbench step.
+### Frontend
 
-If frontend cannot reach backend:
+- `lint`
+- `type-check`
+- `build`
 
-1. Confirm backend health: `http://localhost:8000/health`
-2. Confirm frontend proxy target: `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`)
+### CI
 
-## Quality Checks
+- GitHub Actions workflow at `.github/workflows/ci.yml`
+- backend tests on Python 3.12
+- frontend build on Node 20
 
-Backend unit/API tests:
+Recent completion status is tracked here:
 
-```bash
-cd backend
-python -m pytest -q
-```
+- [Task status](E:/AAA_NEED/learnflow-agent/TASK_STATUS.md)
 
-Backend lint + type-check:
+## Local Development
 
-```bash
-cd backend
-python -m pip install ruff==0.15.12 mypy==1.10.0
-python -m ruff check app tests
-python -m mypy app
-```
+For local development details, do not use this README as the only source of truth. Use:
 
-Real integration E2E test (calls real model providers):
+- [Developer setup](E:/AAA_NEED/learnflow-agent/docs/dev-setup.md)
 
-```bash
-cd backend
-set RUN_REAL_INTEGRATION_TESTS=1
-set E2E_BASE_URL=http://localhost:8000
-python -m pytest -q tests/integration/test_real_e2e_flow.py
-```
+Important operational notes:
 
-Frontend build check:
+- backend runtime target is Python 3.12
+- frontend runs on `http://localhost:3000`
+- backend runs on `http://localhost:8000`
+- on Windows, backend should be started through `main.py` or `dev-oneclick.ps1`, not `uvicorn main:app --reload`
 
-```bash
-cd frontend
-npm run build
-```
+## Environment And Provider Notes
 
-Frontend lint + type-check:
+Canonical model variables are:
 
-```bash
-cd frontend
-npm run lint
-npm run type-check
-```
+- `LLM_PROVIDER`
+- `LLM_API_KEY`
+- `LLM_BASE_URL`
+- `LLM_MODEL`
+- `EMBEDDING_PROVIDER`
+- `EMBEDDING_API_KEY`
+- `EMBEDDING_BASE_URL`
+- `EMBEDDING_MODEL`
+- `EMBEDDING_DIMENSION`
+- `EMBEDDING_BATCH_SIZE`
 
-## CI
+The project currently prefers DashScope / Qwen-compatible endpoints, but the provider layer is intentionally OpenAI-compatible.
 
-GitHub Actions CI workflow:
+For complete environment setup guidance, use:
 
-- `.github/workflows/ci.yml`
+- [Developer setup](E:/AAA_NEED/learnflow-agent/docs/dev-setup.md)
 
-Jobs:
+## Current Limitations
 
-- Backend tests (Python 3.12): `python -m pytest -q`
-- Frontend build (Node 20): `npm ci && npm run build`
+- Auth is not productized yet; the default user is still a placeholder identity
+- The UI is a demo-first single-page workbench, not a complete multi-page end-user product
+- Real integration tests require valid live provider keys and consume quota
+- Lesson and quiz quality depends on source chunk coverage; when source material is thin, generated educational content can expose those gaps
+- Evaluation and observability are represented in architecture/docs, but not yet fully productized in the running MVP
 
-The real integration test that calls live model providers is intentionally **not** run in default CI.
+## Portfolio Value
 
-## Portfolio Focus
+This repository demonstrates a practical full-stack AI system with:
 
-This project demonstrates:
+- Agentic RAG over user-uploaded materials
+- explicit workflow orchestration
+- structured educational artifact generation
+- typed backend services and API contracts
+- working frontend demo flow
+- CI and validation discipline
 
-- Agentic RAG architecture
-- LangGraph workflow orchestration
-- Multi-knowledge-base retrieval
-- Personalized learning path generation
-- LLM evaluation and observability
-- Full-stack AI product engineering
+That combination is the point of the project: not just prompting a model, but building a small, inspectable, end-to-end AI product with clear engineering tradeoffs.

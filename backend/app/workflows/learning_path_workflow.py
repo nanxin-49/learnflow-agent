@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.repositories.learning_repository import LearningRepository
 from app.services.learning_path_prompt_builder import (
     LEARNING_PATH_SYSTEM_PROMPT,
+    build_learning_path_json_repair_prompt,
     build_learning_path_user_prompt,
 )
 from app.services.llm_provider import (
@@ -106,11 +107,7 @@ class LearningPathGenerationWorkflow:
         )
         try:
             provider = self._get_provider()
-            raw = await provider.generate(
-                system_prompt=LEARNING_PATH_SYSTEM_PROMPT,
-                user_prompt=prompt,
-            )
-            parsed = self._parse_plan_json(raw)
+            parsed = await self._generate_and_parse_plan(provider=provider, prompt=prompt)
         except (LLMProviderConfigError, LLMProviderError, ValueError) as exc:
             return {"error": str(exc)}
         return {"generated_plan": parsed}
@@ -160,8 +157,18 @@ class LearningPathGenerationWorkflow:
     def _parse_plan_json(raw: str) -> dict:
         text = raw.strip()
         if text.startswith("```"):
-            text = text.strip("`")
-            text = text.replace("json", "", 1).strip()
+            lines = text.splitlines()
+            if lines and lines[0].startswith("```"):
+                lines = lines[1:]
+            if lines and lines[-1].startswith("```"):
+                lines = lines[:-1]
+            text = "\n".join(lines).strip()
+
+        start = text.find("{")
+        end = text.rfind("}")
+        if start != -1 and end != -1 and end > start:
+            text = text[start : end + 1]
+
         parsed = json.loads(text)
         if not isinstance(parsed, dict):
             raise ValueError("Learning path response must be a JSON object.")
@@ -169,8 +176,24 @@ class LearningPathGenerationWorkflow:
             raise ValueError("Learning path response missing nodes list.")
         return parsed
 
+    async def _generate_and_parse_plan(self, *, provider: LLMProvider, prompt: str) -> dict:
+        raw = await provider.generate(
+            system_prompt=LEARNING_PATH_SYSTEM_PROMPT,
+            user_prompt=prompt,
+        )
+        try:
+            return self._parse_plan_json(raw)
+        except ValueError:
+            repair_prompt = build_learning_path_json_repair_prompt(
+                invalid_response=raw[:8000]
+            )
+            repaired = await provider.generate(
+                system_prompt=LEARNING_PATH_SYSTEM_PROMPT,
+                user_prompt=repair_prompt,
+            )
+            return self._parse_plan_json(repaired)
+
     def _get_provider(self) -> LLMProvider:
         if self.llm_provider is None:
             self.llm_provider = self.llm_provider_factory()
         return self.llm_provider
-
