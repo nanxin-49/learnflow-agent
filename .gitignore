@@ -63,11 +63,13 @@ pnpm-debug.log*
 *.err
 *.tmp
 *.temp
+backend/logs/
+backend/tmp/
 
 # Local storage/output folders
 uploads/
 storage/
 
-# Reference project (ignore entire directory)
+# Legacy reference project kept for local engineering reference only
 reference/
 Reference/
